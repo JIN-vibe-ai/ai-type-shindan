@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI活用タイプ診断｜ジン</title>
+<meta name="description" content="9つの質問で、あなたのAI活用タイプと「今日あなたが作れるもの」がわかる診断。" />
+
+<!-- ===== OGP / SNSシェア設定 ===== -->
+<!-- ↓ 下の2つのURLを、公開する実際のURLに書き換えてください（絶対URL必須） -->
+<meta property="og:url" content="https://jin-vibe-ai.github.io/REPLACE-PATH/" />
+<meta property="og:image" content="https://jin-vibe-ai.github.io/REPLACE-PATH/ogp.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="ジン｜AIで&quot;作る&quot;を最短で" />
+<meta property="og:title" content="AI活用タイプ診断｜ジン" />
+<meta property="og:description" content="9問でわかる、あなたのAI活用タイプと「今日あなたが作れるもの」。あなたは触ってるだけか、作れる側か。" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="AI活用タイプ診断" />
+<meta property="og:locale" content="ja_JP" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="AI活用タイプ診断｜ジン" />
+<meta name="twitter:description" content="9問でわかる、あなたのAI活用タイプと「今日あなたが作れるもの」。" />
+<meta name="twitter:image" content="https://jin-vibe-ai.github.io/REPLACE-PATH/ogp.png" />
+<!-- ===== OGPここまで ===== -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#15172A;
+    --ink-2:#1C1F38;
+    --ink-3:#262B49;
+    --line:#31375C;
+    --paper:#F4F2EC;
+    --amber:#FFC24B;
+    --amber-deep:#F0A83A;
+    --amber-soft:rgba(255,194,75,.12);
+    --violet:#9E90F6;
+    --violet-soft:rgba(158,144,246,.14);
+    --text:#ECEBF3;
+    --muted:#8B90AD;
+    --on-paper:#1B1D2E;
+    --on-paper-muted:#63667C;
+    --radius:18px;
+    --mono:"DM Mono", ui-monospace, monospace;
+    --sans:"Zen Kaku Gothic New", system-ui, sans-serif;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:var(--sans);
+    background:var(--ink);
+    color:var(--text);
+    line-height:1.75;
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+  }
+  /* ambient plot glow — the compass world, kept faint */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(900px 600px at 8% -5%, rgba(255,194,75,.10), transparent 60%),
+      radial-gradient(1000px 700px at 100% 110%, rgba(158,144,246,.12), transparent 55%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+    background-image:
+      linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(70% 70% at 50% 30%, #000 30%, transparent 100%);
+  }
+
+  .wrap{
+    position:relative;z-index:1;
+    max-width:640px;margin:0 auto;
+    min-height:100vh;
+    display:flex;flex-direction:column;
+    padding:22px 22px 40px;
+  }
+
+  .brand{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;padding-bottom:26px;
+  }
+  .brand-name{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted)}
+  .brand-name b{color:var(--amber);font-weight:500}
+  .brand-tag{font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+  .screen{display:none;flex:1;flex-direction:column}
+  .screen.active{display:flex;animation:screenIn .5s cubic-bezier(.2,.7,.2,1)}
+  @keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- INTRO ---------- */
+  .hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 0 8px}
+  .eyebrow{
+    font-family:var(--mono);font-size:11px;font-weight:500;
+    letter-spacing:.22em;color:var(--amber);margin-bottom:20px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--amber);display:inline-block}
+  .hero-title{
+    font-weight:900;font-size:clamp(38px,11vw,58px);
+    line-height:1.02;letter-spacing:-.01em;margin-bottom:22px;
+  }
+  .hero-sub{
+    font-size:clamp(15px,4.1vw,18px);font-weight:500;
+    color:#D6D5E4;line-height:1.85;margin-bottom:30px;
+    max-width:33ch;
+  }
+  .hero-sub .hl{color:var(--amber);font-weight:700}
+  .points{list-style:none;display:flex;flex-direction:column;gap:11px;margin-bottom:34px}
+  .points li{
+    display:flex;gap:12px;align-items:flex-start;
+    font-size:14.5px;color:#C9C9DA;
+  }
+  .points li span{
+    font-family:var(--mono);font-size:11px;color:var(--ink);
+    background:var(--amber);border-radius:6px;
+    width:22px;height:22px;flex:0 0 22px;
+    display:grid;place-items:center;margin-top:3px;font-weight:500;
+  }
+  .meta{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.04em;margin-bottom:16px}
+
+  .btn-primary{
+    -webkit-appearance:none;appearance:none;border:none;cursor:pointer;
+    font-family:var(--sans);font-weight:900;font-size:17px;
+    background:var(--amber);color:var(--ink);
+    padding:18px 24px;border-radius:14px;width:100%;
+    box-shadow:0 10px 30px -12px rgba(255,194,75,.6);
+    transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .btn-primary:hover{transform:translateY(-2px);background:#FFCE68;box-shadow:0 16px 36px -12px rgba(255,194,75,.7)}
+  .btn-primary:active{transform:translateY(0)}
+  .btn-primary .arw{font-family:var(--mono);font-weight:500}
+
+  /* ---------- QUIZ ---------- */
+  .quiz-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;min-height:24px}
+  .q-count{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.08em}
+  .q-count b{color:var(--amber);font-weight:500}
+  .q-back{
+    -webkit-appearance:none;appearance:none;background:none;border:none;cursor:pointer;
+    font-family:var(--mono);font-size:12px;color:var(--muted);padding:4px 2px;
+    transition:color .15s;
+  }
+  .q-back:hover{color:var(--text)}
+  .q-back[hidden]{visibility:hidden}
+  .progress{height:3px;background:var(--ink-3);border-radius:99px;overflow:hidden;margin-bottom:38px}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--amber-deep),var(--amber));border-radius:99px;transition:width .4s cubic-bezier(.3,.7,.2,1)}
+  .quiz-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:10px}
+  .q-index{font-family:var(--mono);font-size:12px;color:var(--violet);letter-spacing:.1em;margin-bottom:16px}
+  .q-text{font-weight:700;font-size:clamp(21px,5.6vw,27px);line-height:1.5;margin-bottom:30px;letter-spacing:-.005em}
+  .opts{display:flex;flex-direction:column;gap:13px}
+  .opt{
+    -webkit-appearance:none;appearance:none;cursor:pointer;text-align:left;
+    font-family:var(--sans);font-size:15.5px;font-weight:500;line-height:1.6;color:var(--text);
+    background:var(--ink-2);border:1.5px solid var(--line);
+    border-radius:15px;padding:18px 18px;
+    display:flex;align-items:center;gap:15px;
+    transition:border-color .16s, background .16s, transform .12s;
+  }
+  .opt:hover{border-color:var(--amber);background:#22263F}
+  .opt:active{transform:scale(.99)}
+  .opt .dot{
+    width:22px;height:22px;flex:0 0 22px;border-radius:50%;
+    border:2px solid var(--line);transition:all .16s;position:relative;
+  }
+  .opt.sel{border-color:var(--amber);background:var(--amber-soft)}
+  .opt.sel .dot{border-color:var(--amber);background:var(--amber)}
+  .opt.sel .dot::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--ink)}
+
+  /* ---------- RESULT ---------- */
+  .r-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--muted);margin-bottom:12px}
+  .r-tag{font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.16em;color:var(--amber);margin-bottom:6px}
+  .r-name{font-weight:900;font-size:clamp(32px,9vw,46px);line-height:1.08;letter-spacing:-.01em;margin-bottom:16px}
+  .r-mode{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:12.5px;font-weight:700;padding:6px 13px;border-radius:99px;margin-bottom:22px;
+  }
+  .r-mode.opt{background:var(--amber-soft);color:var(--amber);border:1px solid rgba(255,194,75,.35)}
+  .r-mode.sen{background:var(--violet-soft);color:var(--violet);border:1px solid rgba(158,144,246,.4)}
+  .r-catch{
+    font-size:clamp(16px,4.3vw,19px);font-weight:700;line-height:1.7;
+    color:#fff;border-left:3px solid var(--amber);padding:2px 0 2px 16px;margin-bottom:30px;
+  }
+
+  /* signature: axis plot */
+  .plot{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px;margin-bottom:14px}
+  .plot-head{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--muted);margin-bottom:22px}
+  .axis{margin-bottom:22px}
+  .axis:last-child{margin-bottom:0}
+  .axis-name{font-family:var(--mono);font-size:11.5px;color:var(--violet);letter-spacing:.06em;margin-bottom:9px}
+  .axis-track{position:relative;height:6px;background:var(--ink-3);border-radius:99px;margin-bottom:8px}
+  .axis-marker{
+    position:absolute;top:50%;left:50%;width:18px;height:18px;border-radius:50%;
+    background:var(--violet);transform:translate(-50%,-50%);
+    box-shadow:0 0 0 5px rgba(158,144,246,.16),0 4px 12px -2px rgba(158,144,246,.5);
+    transition:left 1s cubic-bezier(.34,1.1,.4,1);
+  }
+  .axis-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .axis-ends b{color:var(--text);font-weight:700}
+
+  .r-blocks{display:flex;flex-direction:column;gap:13px;margin-top:14px}
+  .block{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+  .block-label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+  .block-label::before{content:"";width:14px;height:2px;background:var(--muted);border-radius:2px}
+  .block-body{font-size:15px;line-height:1.85;color:#D6D5E4}
+  .block-body b{color:#fff;font-weight:700}
+
+  .block.today{background:linear-gradient(180deg,rgba(255,194,75,.14),rgba(255,194,75,.05));border-color:rgba(255,194,75,.4)}
+  .block.today .block-label{color:var(--amber)}
+  .block.today .block-label::before{background:var(--amber)}
+  .block.today .block-body{color:#F3EEDF}
+  .block.today .block-body b{color:var(--amber)}
+
+  .journey{margin-top:14px;background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .journey-label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);margin-bottom:18px}
+  .steps{display:flex;align-items:flex-start;justify-content:space-between;position:relative}
+  .steps::before{content:"";position:absolute;top:7px;left:8%;right:8%;height:2px;background:var(--ink-3)}
+  .step{display:flex;flex-direction:column;align-items:center;gap:9px;flex:1;position:relative;z-index:1}
+  .step .pip{width:14px;height:14px;border-radius:50%;background:var(--ink-3);border:2px solid var(--line);transition:all .3s}
+  .step .lbl{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.3}
+  .step.on .pip{background:var(--amber);border-color:var(--amber);box-shadow:0 0 0 5px var(--amber-soft)}
+  .step.on .lbl{color:var(--amber);font-weight:700}
+  .step.done .pip{background:var(--line);border-color:var(--line)}
+
+  .cta{margin-top:26px;display:flex;flex-direction:column;gap:11px}
+  .cta-note{font-size:13.5px;color:var(--muted);line-height:1.7;text-align:center;margin-bottom:4px}
+  .btn-line{
+    display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;
+    font-weight:900;font-size:16px;background:var(--amber);color:var(--ink);
+    padding:17px;border-radius:13px;box-shadow:0 10px 28px -12px rgba(255,194,75,.6);
+    transition:transform .18s,background .18s;
+  }
+  .btn-line:hover{transform:translateY(-2px);background:#FFCE68}
+  .btn-ghost{
+    display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+    font-family:var(--mono);font-weight:500;font-size:14px;color:var(--text);
+    padding:15px;border-radius:13px;border:1.5px solid var(--line);
+    transition:border-color .18s,color .18s;
+  }
+  .btn-ghost:hover{border-color:var(--amber);color:var(--amber)}
+
+  .r-actions{display:flex;gap:10px;margin-top:6px}
+  .txt-btn{
+    -webkit-appearance:none;appearance:none;cursor:pointer;flex:1;
+    background:none;border:1.5px solid var(--line);border-radius:13px;
+    font-family:var(--sans);font-weight:700;font-size:14px;color:var(--muted);
+    padding:14px;transition:all .16s;display:flex;align-items:center;justify-content:center;gap:7px;
+  }
+  .txt-btn:hover{color:var(--text);border-color:var(--muted)}
+
+  .foot{margin-top:32px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.7}
+  .foot b{color:var(--amber);font-weight:500;font-family:var(--mono)}
+
+  /* staggered reveal for result blocks */
+  .rv{opacity:0;transform:translateY(14px)}
+  .rv.in{opacity:1;transform:none;transition:opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1)}
+
+  :focus-visible{outline:2.5px solid var(--amber);outline-offset:3px;border-radius:6px}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:var(--paper);color:var(--on-paper);font-weight:700;font-size:14px;
+    padding:13px 20px;border-radius:12px;box-shadow:0 12px 40px -8px rgba(0,0,0,.5);
+    opacity:0;pointer-events:none;transition:all .3s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:380px){ .wrap{padding:18px 16px 34px} }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .rv{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-name">ジン｜AIで<b>"作る"</b>を最短で</div>
+      <div class="brand-tag">@jin_vibe_ai</div>
+    </div>
+
+    <!-- ============ INTRO ============ -->
+    <section id="intro" class="screen active">
+      <div class="hero">
+        <div class="eyebrow">AI ACTIVATION TYPE</div>
+        <h1 class="hero-title">AI活用<br>タイプ診断</h1>
+        <p class="hero-sub">「触ってるけど<span class="hl">作れてない</span>」のか、「作れるのに<span class="hl">稼げてない</span>」のか。あなたの現在地、9問で出します。</p>
+        <ul class="points">
+          <li><span>1</span>8タイプで、あなたのAIの立ち位置がわかる</li>
+          <li><span>2</span>タイプごとに「今日あなたが作れるもの」を1つ渡します</li>
+          <li><span>3</span>作れない → 作れる → 稼ぐ、どこにいるかが見える</li>
+        </ul>
+        <div class="meta">全9問 ・ 所要 約1分 ・ 直感でOK</div>
+        <button class="btn-primary" onclick="startQuiz()">診断をはじめる <span class="arw">→</span></button>
+      </div>
+    </section>
+
+    <!-- ============ QUIZ ============ -->
+    <section id="quiz" class="screen">
+      <div class="quiz-top">
+        <div class="q-count"><b id="qNow">01</b> / 09</div>
+        <button class="q-back" id="qBack" onclick="back()" hidden>← 戻る</button>
+      </div>
+      <div class="progress"><div class="progress-fill" id="qFill" style="width:11%"></div></div>
+      <div class="quiz-body">
+        <div class="q-index" id="qAxis">QUESTION</div>
+        <h2 class="q-text" id="qText"></h2>
+        <div class="opts" id="qOpts"></div>
+      </div>
+    </section>
+
+    <!-- ============ RESULT ============ -->
+    <section id="result" class="screen">
+      <div class="r-eyebrow rv">YOUR AI TYPE</div>
+      <div class="r-tag rv" id="rTag"></div>
+      <h1 class="r-name rv" id="rName"></h1>
+      <div id="rModeWrap" class="rv"></div>
+      <p class="r-catch rv" id="rCatch"></p>
+
+      <div class="plot rv">
+        <div class="plot-head">POSITION MAP ・ あなたの座標</div>
+        <div class="axis">
+          <div class="axis-name">創り手度</div>
+          <div class="axis-track"><div class="axis-marker" id="mC"></div></div>
+          <div class="axis-ends"><span id="eC0">消費</span><span id="eC1">創り手</span></div>
+        </div>
+        <div class="axis">
+          <div class="axis-name">目的</div>
+          <div class="axis-track"><div class="axis-marker" id="mP"></div></div>
+          <div class="axis-ends"><span id="eP0">趣味・効率</span><span id="eP1">収益</span></div>
+        </div>
+        <div class="axis">
+          <div class="axis-name">スタイル</div>
+          <div class="axis-track"><div class="axis-marker" id="mE"></div></div>
+          <div class="axis-ends"><span id="eE0">教材・型</span><span id="eE1">我流・実験</span></div>
+        </div>
+      </div>
+
+      <div class="r-blocks">
+        <div class="block rv">
+          <div class="block-label">STRENGTH ・ 強み</div>
+          <div class="block-body" id="rStrength"></div>
+        </div>
+        <div class="block rv">
+          <div class="block-label">TRAP ・ 落とし穴</div>
+          <div class="block-body" id="rTrap"></div>
+        </div>
+        <div class="block today rv">
+          <div class="block-label">TODAY ・ 今日あなたが作れるもの</div>
+          <div class="block-body" id="rToday"></div>
+        </div>
+      </div>
+
+      <div class="journey rv">
+        <div class="journey-label">CURRENT STAGE ・ 現在地</div>
+        <div class="steps" id="rSteps"></div>
+      </div>
+
+      <div class="cta rv">
+        <p class="cta-note" id="ctaNote"></p>
+        <a class="btn-line" id="ctaPrimary" href="#" target="_blank" rel="noopener"></a>
+        <a class="btn-ghost" id="ctaThreads" href="#" target="_blank" rel="noopener"></a>
+        <div class="r-actions">
+          <button class="txt-btn" onclick="shareResult()">結果をシェア</button>
+          <button class="txt-btn" onclick="retake()">もう一度診断</button>
+        </div>
+      </div>
+
+      <div class="foot rv">
+        診断結果はあくまで目安です。大事なのは、<b>今日1つ作ること。</b>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   設定 — ここだけ書き換えればOK
+   ============================================================ */
+const CONFIG = {
+  // ↓ LINEオープンチャットの招待URLをここに貼る（空のままなら@jin_vibe_aiへの導線になります）
+  lineUrl: "",
+  threadsUrl: "https://www.threads.net/@jin_vibe_ai",
+  handle: "@jin_vibe_ai",
+};
+
+/* ============================================================
+   設問（axis: C=創り手度 / P=目的 / E=スタイル、pole 1が右側）
+   ============================================================ */
+const QUESTIONS = [
+  { axis:"C", q:"AIを開くとき、だいたい何をしてる?", o:[
+    {t:"質問して答えをもらう／調べ物・要約・翻訳", p:0},
+    {t:"何かを作らせる／形にする（文章・画像・アプリ）", p:1}]},
+  { axis:"P", q:"あなたがAIを使う一番の理由は?", o:[
+    {t:"楽しい・便利・仕事がラクになるから", p:0},
+    {t:"お金を生みたい・収益化したいから", p:1}]},
+  { axis:"E", q:"新しいことを始めるとき、まず何をする?", o:[
+    {t:"正しいやり方・教材・テンプレを探す", p:0},
+    {t:"とりあえず触って試してみる", p:1}]},
+  { axis:"C", q:"この1ヶ月で、AIで「完成させて世に出したもの」は?", o:[
+    {t:"ない／下書き止まり", p:0},
+    {t:"ある（投稿・画像・note・ツールなど）", p:1}]},
+  { axis:"P", q:"AIに使ったお金（サブスク・教材）、どう回収したい?", o:[
+    {t:"時短できてれば十分。回収は意識してない", p:0},
+    {t:"売上・収入でちゃんと回収したい", p:1}]},
+  { axis:"E", q:"あなたの保存フォルダ／本棚は?", o:[
+    {t:"教材・講座・保存した投稿でいっぱい", p:0},
+    {t:"あんまりない。手を動かす派", p:1}]},
+  { axis:"C", q:"「AIで何ができるの?」と聞かれたら?", o:[
+    {t:"便利な使い方を教える", p:0},
+    {t:"自分が作ったものを見せる", p:1}]},
+  { axis:"P", q:"半年後、こうなってたら嬉しいのは?", o:[
+    {t:"作業が爆速になってる自分", p:0},
+    {t:"AIで収入源ができてる自分", p:1}]},
+  { axis:"E", q:"うまくいかない時、どうする?", o:[
+    {t:"正解を探して調べ直す", p:0},
+    {t:"自分でいじって突破する", p:1}]},
+];
+
+/* ============================================================
+   8タイプ（key = C,P,E のビット）
+   mode: opt=🌱楽観 / sen=⚔参謀   stage: 1作れない 2作れる 3稼ぐ 4スケール
+   ============================================================ */
+const STAGES = ["作れない","作れる","稼ぐ","スケール"];
+const TYPES = {
+  "000":{ tag:"OBSERVER", name:"じっくり見学タイプ", mode:"opt", stage:1,
+    catch:"「AI、すごいのは分かる。でも自分で作った記憶は…ない」——それ、今日で終わります。",
+    strength:"インプットが丁寧。<b>土台がある人ほど、作り始めると一気に伸びます。</b>",
+    trap:"「まだ勉強が足りない」と思って、永遠に作り始めないループ。知識は<b>作りながら足す方が速い</b>です。",
+    today:"AIに自己紹介文を1本作らせてみてください。「僕のプロフィールをThreads用に、親しみやすく120字で」——これだけで、<b>あなたの初『作った』が今日完成</b>します。" },
+  "001":{ tag:"SAMPLER", name:"つまみ食いタイプ", mode:"opt", stage:1,
+    catch:"色んなAIを触ってる。楽しい。でも「で、何が残った?」と聞かれると、ちょっと詰まる。",
+    strength:"腰が軽い。<b>試す量が多いから、当たりを引く確率も高い。</b>フットワークは才能です。",
+    trap:"ツールを渡り歩いて、どれも中途半端で終わる。「新しい」より<b>「完成」に軸を移すと化けます</b>。",
+    today:"今日は1ツールだけ。一番好きなAIで「今日やることリスト」を整理する仕組みを<b>1個だけ完成</b>させてみてください。完成の快感を思い出すのが先です。" },
+  "010":{ tag:"COLLECTOR", name:"教材コレクタータイプ", mode:"opt", stage:1,
+    catch:"教材もサロンも買った。ノウハウはある。なのに収益はまだゼロに近い——ですよね。",
+    strength:"学習意欲と情報感度。<b>方向さえ実行に向けば、一番伸びしろがあるタイプ。</b>",
+    trap:"「次の教材で解決する」が口ぐせ。ノウハウ在庫はもう十分です。<b>あとは出すだけ</b>。",
+    today:"積んでる教材を1個だけ開いて、最初の1アクションだけ今日やる。全部やらなくていい。<b>『買って終わり』を『1個だけ実行』に変える</b>のが最短です。" },
+  "011":{ tag:"STARTER", name:"勢い先行タイプ", mode:"opt", stage:1,
+    catch:"アイデアは湧く。動きも早い。でも「形になったもの」が、まだ追いついてない。",
+    strength:"スピードと発想。<b>0→1を起こす瞬発力がある。</b>思い立ったら動けるのは強い。",
+    trap:"アイデアだけ増えて、1個も世に出てない。まず1個、<b>雑でいいから完成させて出すこと</b>。",
+    today:"温めてるアイデアを1つ選んで、AIに「これを説明する1枚のLP文章」を作らせる。今日、<b>頭の中のアイデアを見える形に1個おろして</b>みてください。" },
+  "100":{ tag:"CRAFTSPERSON", name:"マニュアル職人タイプ", mode:"sen", stage:2,
+    catch:"作れる。ちゃんと作れる。でも「作れる」で止まってて、外に出してない。",
+    strength:"丁寧さと再現性。<b>作れる人は、発信すれば説得力が段違い</b>です。",
+    trap:"完璧に作ろうとして、外に出さない。<b>60点で出す方が、100点で塩漬けより100倍価値がある</b>。",
+    today:"過去に作ったものを1個、Threads投稿の形にしてみる。「作った過程＋使ったプロンプト」をそのまま出すだけで、<b>立派なコンテンツ</b>になります。" },
+  "101":{ tag:"MAKER", name:"創作没頭タイプ", mode:"sen", stage:2,
+    catch:"作るのが楽しい。手が止まらない。でも「1円にもなってない」——それ、超もったいないです。",
+    strength:"実験力と継続力。<b>指示待ちせず自分で作れるのは、AI時代に一番希少な資質。</b>",
+    trap:"作って満足して終わり。<b>「自分が作りたいもの」を「誰かが欲しいもの」に1ミリ寄せる</b>と化けます。",
+    today:"作ったものの中で一番reactionが良かったものを1つ、noteの下書きにする。AIに構成を組ませて、<b>『売れる形』の入口を今日1個</b>作ってみてください。" },
+  "110":{ tag:"BUILDER", name:"堅実ビルダータイプ", mode:"sen", stage:3,
+    catch:"作れて、稼ぐ意識もある。堅実に積めてる。停滞してるなら、原因は「型の外」にあります。",
+    strength:"再現性と実行力。<b>基礎ができてるから、伸ばし方さえ合えば加速する</b>フェーズ。",
+    trap:"正解を教材に探し続けて、<b>自分の勝ちパターンを言語化できてない</b>。答えはもう、外じゃなく自分の中に。",
+    today:"自分の発信／商品で一番反応が良かった要素を1つ特定して、なぜ効いたのか1行で言語化する。<b>それがあなただけの判断軸の1個目</b>です。" },
+  "111":{ tag:"HUSTLER", name:"最短ハスラータイプ", mode:"sen", stage:3,
+    catch:"自分で作って、自分で稼ぎにいける。ここまで来たあなたに足りないのは、努力じゃない。",
+    strength:"作る力・稼ぐ力・実験力の三拍子。<b>自走できるのが最大の武器</b>。正直、上位数%です。",
+    trap:"手数が多すぎて、全部に薄く力が分散してる。<b>伸びてる1本に全張りできてない</b>。停滞の正体はたいてい「絞れてない」こと。",
+    today:"今動いてる施策を全部並べて、一番伸びてる1本以外は今日は止める。<b>捨てる判断を1個下す</b>。それが次のステージへの最短ルートです。" },
+};
+
+/* ============================================================
+   ロジック
+   ============================================================ */
+let answers = new Array(QUESTIONS.length).fill(null);
+let idx = 0;
+
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});
+}
+
+function startQuiz(){ idx=0; answers.fill(null); show("quiz"); renderQ(); }
+
+function pad(n){ return String(n).padStart(2,"0"); }
+
+function renderQ(){
+  const q = QUESTIONS[idx];
+  document.getElementById("qNow").textContent = pad(idx+1);
+  document.getElementById("qFill").style.width = ((idx+1)/QUESTIONS.length*100)+"%";
+  document.getElementById("qBack").hidden = (idx===0);
+  const axisName = {C:"CREATOR", P:"PURPOSE", E:"STYLE"}[q.axis];
+  document.getElementById("qAxis").textContent = "Q"+pad(idx+1)+" ・ "+axisName;
+  document.getElementById("qText").textContent = q.q;
+  const box = document.getElementById("qOpts");
+  box.innerHTML = "";
+  q.o.forEach((op)=>{
+    const b = document.createElement("button");
+    b.className = "opt" + (answers[idx]===op.p ? " sel" : "");
+    b.innerHTML = '<span class="dot"></span><span>'+op.t+'</span>';
+    b.onclick = ()=>pick(op.p, b);
+    box.appendChild(b);
+  });
+}
+
+function pick(pole, el){
+  answers[idx] = pole;
+  document.querySelectorAll("#qOpts .opt").forEach(o=>o.classList.remove("sel"));
+  el.classList.add("sel");
+  setTimeout(()=>{
+    if(idx < QUESTIONS.length-1){ idx++; renderQ(); }
+    else finish();
+  }, 260);
+}
+
+function back(){ if(idx>0){ idx--; renderQ(); } }
+
+function score(){
+  const s = {C:0,P:0,E:0};
+  QUESTIONS.forEach((q,i)=>{ s[q.axis] += (answers[i]||0); });
+  const bit = v => v>=2 ? 1 : 0;
+  const key = ""+bit(s.C)+bit(s.P)+bit(s.E);
+  return {key, s};
+}
+
+const POS = [10, 37, 63, 90]; // score 0..3 -> marker %
+
+function finish(){
+  const {key, s} = score();
+  const t = TYPES[key];
+
+  document.getElementById("rTag").textContent = t.tag;
+  document.getElementById("rName").textContent = t.name;
+  document.getElementById("rCatch").textContent = t.catch;
+  document.getElementById("rStrength").innerHTML = t.strength;
+  document.getElementById("rTrap").innerHTML = t.trap;
+  document.getElementById("rToday").innerHTML = t.today;
+
+  const modeWrap = document.getElementById("rModeWrap");
+  modeWrap.innerHTML = t.mode==="opt"
+    ? '<div class="r-mode opt">🌱 楽観ゾーン ・ まず「作れた」を積む段階</div>'
+    : '<div class="r-mode sen">⚔ 参謀ゾーン ・ 判断で差がつく段階</div>';
+
+  // stage bar
+  const steps = document.getElementById("rSteps");
+  steps.innerHTML = "";
+  STAGES.forEach((label,i)=>{
+    const n = i+1;
+    const cls = n===t.stage ? "step on" : (n<t.stage ? "step done" : "step");
+    const d = document.createElement("div");
+    d.className = cls;
+    d.innerHTML = '<div class="pip"></div><div class="lbl">'+label+'</div>';
+    steps.appendChild(d);
+  });
+
+  // CTA
+  const primary = document.getElementById("ctaPrimary");
+  const threads = document.getElementById("ctaThreads");
+  const note = document.getElementById("ctaNote");
+  if(CONFIG.lineUrl){
+    note.textContent = "タイプ別の「次の一手」と、コピペで使えるプロンプトはLINEで配ってます。";
+    primary.textContent = "LINEで詳しく受け取る →";
+    primary.href = CONFIG.lineUrl;
+    threads.textContent = CONFIG.handle+" を見る";
+    threads.href = CONFIG.threadsUrl;
+    threads.style.display = "";
+  } else {
+    note.textContent = "AIで「作る」を最短にするヒント、毎日出してます。";
+    primary.textContent = CONFIG.handle+" をフォロー →";
+    primary.href = CONFIG.threadsUrl;
+    threads.style.display = "none";
+  }
+
+  show("result");
+
+  // animate: markers + staggered blocks
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{
+      document.getElementById("mC").style.left = POS[s.C]+"%";
+      document.getElementById("mP").style.left = POS[s.P]+"%";
+      document.getElementById("mE").style.left = POS[s.E]+"%";
+    },120);
+    const items = document.querySelectorAll("#result .rv");
+    items.forEach((el,i)=> setTimeout(()=>el.classList.add("in"), 60*i));
+  });
+}
+
+function retake(){
+  document.querySelectorAll("#result .rv").forEach(el=>el.classList.remove("in"));
+  document.getElementById("mC").style.left="50%";
+  document.getElementById("mP").style.left="50%";
+  document.getElementById("mE").style.left="50%";
+  show("intro");
+}
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+function shareResult(){
+  const name = document.getElementById("rName").textContent;
+  const text = "私のAI活用タイプは「"+name+"」でした。あなたは?";
+  const url = location.href;
+  if(navigator.share){
+    navigator.share({title:"AI活用タイプ診断", text, url}).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(text+" "+url).then(
+      ()=>toast("シェア用テキストをコピーしました"),
+      ()=>toast("コピーできませんでした")
+    );
+  }
+}
+</script>
+</body>
+</html>
